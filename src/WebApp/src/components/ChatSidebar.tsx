@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { getCurrentUser, logout } from '../api/bff'
+import { getCurrentUser } from '../api/bff'
 import { useNavigate } from 'react-router'
 import { apiPost } from '../lib/apiFetch'
 
@@ -102,9 +102,8 @@ export function ChatSidebar() {
     }
   }
 
-  const handleLogout = async () => {
-    await logout()
-    navigate('/user/login', { replace: true })
+  const handleLogout = () => {
+    navigate('/user/logout', { replace: true })
   }
 
   if (loading) {
