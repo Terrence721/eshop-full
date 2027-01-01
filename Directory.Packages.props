@@ -122,6 +122,7 @@
     <PackageVersion Include="Google.Protobuf" Version="3.36.2" />
     <PackageVersion Include="Microsoft.Web.LibraryManager.Build" Version="3.0.114" />
     <PackageVersion Include="System.Reflection.TypeExtensions" Version="4.7.0" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
     <PackageVersion Include="xunit.v3.mtp-v2" Version="3.2.2" />
     <!-- IdentityModel is archived/renamed upstream; Duende.IdentityModel is the maintained
          successor (still Apache-2.0). Code using `using IdentityModel;` will need a
