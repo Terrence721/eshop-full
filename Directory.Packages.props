@@ -2,7 +2,7 @@
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
-    <DotnetPackagesVersion>11.0.1</DotnetPackagesVersion>
+    <DotnetPackagesVersion>10.0.16</DotnetPackagesVersion>
     <MicrosoftExtensionsVersion>10.11.0</MicrosoftExtensionsVersion>
     <AspireVersion>13.6.5</AspireVersion>
     <AspireUnstablePackagesVersion>13.4.6-preview.1.26319.6</AspireUnstablePackagesVersion>
@@ -36,6 +36,7 @@
     <!-- Version together with ASP.NET -->
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="$(DotnetPackagesVersion)" />
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="$(DotnetPackagesVersion)" />
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="$(DotnetPackagesVersion)" />
     <PackageVersion Include="Microsoft.AspNetCore.Components.QuickGrid" Version="$(DotnetPackagesVersion)" />
     <PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="$(DotnetPackagesVersion)" />
     <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="$(DotnetPackagesVersion)" />
@@ -87,6 +88,7 @@
          against project.assets.json while RabbitMQ was still present). Aspire.Confluent.Kafka
          doesn't bring Polly in transitively, so EventBusKafka needs an explicit reference. -->
     <PackageVersion Include="Polly.Core" Version="8.8.0" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
     <!-- Open Telemetry: core packages (OpenTelemetry.*) and contrib instrumentation packages
          (OpenTelemetry.Instrumentation.*) release on independent cadences. -->
     <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.21.0" />
