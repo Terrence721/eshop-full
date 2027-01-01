@@ -76,11 +76,6 @@
     <PackageVersion Include="Microsoft.Extensions.Options" Version="$(DotnetPackagesVersion)" />
     <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="$(DotnetPackagesVersion)" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="$(DotnetPackagesVersion)" />
-    <!-- Transitive via Microsoft.IdentityModel.Tokens (>=10.0.2), which Duende pulls in. Not a direct
-         reference anywhere, so CentralPackageTransitivePinningEnabled resolves it to the floor 10.0.2 —
-         flagged by CVE-2026-128145 / GHSA-jhxf-6qff-p2jg (.NET DoS via crafted JSON/CBOR). Floated to
-         the same patch line as $(DotnetPackagesVersion). -->
-    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="$(DotnetPackagesVersion)" />
     <!-- dotnet/extensions packages -->
     <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="$(MicrosoftExtensionsVersion)" />
     <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="$(MicrosoftExtensionsVersion)" />
