@@ -3,11 +3,12 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
     <DotnetPackagesVersion>10.0.16</DotnetPackagesVersion>
-    <MicrosoftExtensionsVersion>10.11.0</MicrosoftExtensionsVersion>
-    <AspireVersion>13.6.5</AspireVersion>
+    <MicrosoftExtensionsVersion>11.1.0</MicrosoftExtensionsVersion>
+    <AspireVersion>17.0.2</AspireVersion>
     <AspireUnstablePackagesVersion>13.4.6-preview.1.26319.6</AspireUnstablePackagesVersion>
     <GrpcVersion>2.85.0</GrpcVersion>
     <DuendeVersion>8.0.10</DuendeVersion>
+    <!-- cspell:ignore Avalonia Npgsql Pgvector -->
     <AvaloniaVersion>12.1.4</AvaloniaVersion>
     <!-- Asp.Versioning.Http/Mvc.ApiExplorer/OpenApi hit a stable 10.0.0 release; Http.Client diverged onto its own 8.x line and is pinned separately below. -->
     <ApiVersioningVersion>10.2.1</ApiVersioningVersion>
@@ -25,7 +26,12 @@
     <PackageVersion Include="Aspire.Npgsql" Version="$(AspireVersion)" />
     <PackageVersion Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" Version="$(AspireVersion)" />
     <PackageVersion Include="Aspire.StackExchange.Redis" Version="$(AspireVersion)" />
-    <!-- Pinned to replace the vulnerable transitive YamlDotNet 18.1.0 dependency. -->
+    <!-- cspell:ignore uncatchable -->
+    <!-- Transitive via Aspire.Hosting (>=18.1.0) and KubernetesClient (>=16.3.0). Pinned explicitly
+         because CentralPackageTransitivePinningEnabled is on and 18.1.0 is flagged by
+         CVE-2026-142212 / GHSA-r5w3-c3gf-w53h (recursive YAML node hashing -> uncatchable
+         StackOverflowException). 18.1.2 is the first patched release and still satisfies both
+         consumers' minimums. -->
     <PackageVersion Include="YamlDotNet" Version="18.1.2" />
     <!-- Still no stable release from Microsoft as of 2026-08-14; genuinely preview-only. -->
     <PackageVersion Include="Aspire.Azure.AI.OpenAI" Version="$(AspireUnstablePackagesVersion)" />
@@ -46,6 +52,7 @@
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="$(DotnetPackagesVersion)" />
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="$(DotnetPackagesVersion)" />
     <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="$(DotnetPackagesVersion)" />
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="$(DotnetPackagesVersion)" />
     <PackageVersion Include="Microsoft.Extensions.AI" Version="10.6.0" />
     <PackageVersion Include="Microsoft.Extensions.ApiDescription.Server" Version="$(DotnetPackagesVersion)" />
     <PackageVersion Include="Microsoft.Extensions.Identity.Stores" Version="$(DotnetPackagesVersion)" />
@@ -55,7 +62,7 @@
     <!-- Microsoft marks this extension experimental: API/CLI options/report format may change without notice. -->
     <PackageVersion Include="Microsoft.Testing.Extensions.HtmlReport" Version="2.3.3" />
     <!-- Version together with EF -->
-    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Tools" Version="$(DotnetPackagesVersion)" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="$(DotnetPackagesVersion)" />
     <!-- Test-only: unit-testing a DbContext's real query/save logic without a Postgres instance. -->
@@ -73,13 +80,16 @@
     <!-- dotnet/extensions packages -->
     <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="$(MicrosoftExtensionsVersion)" />
     <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="$(MicrosoftExtensionsVersion)" />
+    <!-- cspell:ignore Yarp -->
     <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery.Yarp" Version="$(MicrosoftExtensionsVersion)" />
+    <!-- cspell:ignore Xabaril -->
     <!-- Xabaril packages -->
     <PackageVersion Include="AspNetCore.HealthChecks.Uris" Version="9.0.0" />
     <!-- AI -->
     <!-- CommunityToolkit.Aspire.* trails core Aspire by one patch release at the time of pinning
          (13.6.0 is its latest stable; 13.6.1 only exists as a beta) - confirmed against NuGet,
          not assumed to match $(AspireVersion) exactly. -->
+    <!-- cspell:ignore Ollama -->
     <PackageVersion Include="CommunityToolkit.Aspire.Hosting.Ollama" Version="13.6.0" />
     <PackageVersion Include="CommunityToolkit.Aspire.OllamaSharp" Version="13.6.0" />
     <!-- Pinned to exactly what Aspire.Confluent.Kafka 13.6.1 itself depends on (confirmed via its
@@ -92,13 +102,13 @@
     <PackageVersion Include="Polly.Core" Version="8.8.0" />
     <!-- Open Telemetry: core packages (OpenTelemetry.*) and contrib instrumentation packages
          (OpenTelemetry.Instrumentation.*) release on independent cadences. -->
-    <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.21.0" />
-    <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" />
-    <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.21.0" />
+    <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.22.0" />
+    <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.22.0" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.22.0" />
     <!-- Still beta upstream; no stable release exists. -->
     <PackageVersion Include="OpenTelemetry.Instrumentation.GrpcNetClient" Version="1.16.0-beta.1" />
-    <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.20.2" />
-    <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.20.1" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.22.0" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.22.0" />
     <!-- IdentityServer -->
     <PackageVersion Include="Duende.IdentityServer" Version="$(DuendeVersion)" />
     <PackageVersion Include="Duende.IdentityServer.AspNetIdentity" Version="$(DuendeVersion)" />
@@ -116,7 +126,7 @@
     <PackageVersion Include="Grpc.AspNetCore.Web" Version="$(GrpcVersion)" />
     <PackageVersion Include="Grpc.Net.Client" Version="$(GrpcVersion)" />
     <PackageVersion Include="Grpc.Net.ClientFactory" Version="$(GrpcVersion)" />
-    <PackageVersion Include="Grpc.Tools" Version="$(GrpcVersion)" PrivateAssets="All" />
+    <PackageVersion Include="Grpc.Tools" Version="$(GrpcVersion)" />
     <!-- Miscellaneous -->
     <PackageVersion Include="Dapper" Version="2.1.79" />
     <PackageVersion Include="FluentValidation" Version="12.1.1" />
@@ -124,6 +134,7 @@
     <PackageVersion Include="Google.Protobuf" Version="3.36.2" />
     <PackageVersion Include="Microsoft.Web.LibraryManager.Build" Version="3.0.114" />
     <PackageVersion Include="System.Reflection.TypeExtensions" Version="4.7.0" />
+    <!-- cspell:ignore xunit -->
     <PackageVersion Include="xunit.v3.mtp-v2" Version="3.2.2" />
     <!-- IdentityModel is archived/renamed upstream; Duende.IdentityModel is the maintained
          successor (still Apache-2.0). Code using `using IdentityModel;` will need a
@@ -133,6 +144,7 @@
     <!-- Pinned to the last MIT/Apache-2.0 licensed release. v13+ moved to a dual
          RPL-1.5/commercial license (LuckyPenny Software, July 2025) - no further
          updates land on this line, by design. -->
+    <!-- cspell:ignore MediatR -->
     <PackageVersion Include="MediatR" Version="12.5.0" />
     <!-- Avalonia (ClientApp) -->
     <PackageVersion Include="Avalonia" Version="$(AvaloniaVersion)" />
@@ -144,6 +156,7 @@
     <!-- AvaloniaUI.DiagnosticsSupport is the real current diagnostics package for Avalonia 12 -
          the older Avalonia.Diagnostics is a stale 11.x-line package, confirmed via NuGet. -->
     <PackageVersion Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
+    <!-- cspell:ignore Mvvm -->
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <!-- IdentityModel.OidcClient is archived/renamed upstream, same story as IdentityModel ->
          Duende.IdentityModel above; Duende.IdentityModel.OidcClient is the maintained
