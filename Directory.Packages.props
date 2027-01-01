@@ -25,6 +25,8 @@
     <PackageVersion Include="Aspire.Npgsql" Version="$(AspireVersion)" />
     <PackageVersion Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" Version="$(AspireVersion)" />
     <PackageVersion Include="Aspire.StackExchange.Redis" Version="$(AspireVersion)" />
+    <!-- Pinned to replace the vulnerable transitive YamlDotNet 18.1.0 dependency. -->
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
     <!-- Still no stable release from Microsoft as of 2026-08-14; genuinely preview-only. -->
     <PackageVersion Include="Aspire.Azure.AI.OpenAI" Version="$(AspireUnstablePackagesVersion)" />
     <!-- Version together with Asp.Versioning -->
