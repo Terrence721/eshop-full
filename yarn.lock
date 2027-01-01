@@ -490,7 +490,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/node@npm:^26.6.12":
+"@types/node@npm:^26.6.12, @types/node@npm:^26.6.5":
   version: 26.6.12
   resolution: "@types/node@npm:26.6.12"
   dependencies:
