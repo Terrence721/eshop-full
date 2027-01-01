@@ -62,7 +62,7 @@ The migration is complete: all 21 target projects are on disk and reviewed — `
 
 ## 🖥 Getting Started
 
-**Runnable end-to-end** — `eShop.AppHost` now orchestrates every service, their container dependencies (PostgreSQL, Kafka, Redis), and inter-service discovery. Start it with `npm run run:aspire` (or `pwsh -NoProfile -File scripts/Start-Aspire.ps1`) and open the Aspire dashboard. See [`todo.md`](todo.md) for the full build-out log. What follows is prerequisite setup.
+**Runnable end-to-end** — `eShop.AppHost` now orchestrates every service, their container dependencies (PostgreSQL, Kafka, Redis), and inter-service discovery. Start it with `yarn run:aspire` (or `pwsh -NoProfile -File scripts/Start-Aspire.ps1`) and open the Aspire dashboard. See [`todo.md`](todo.md) for the full build-out log. What follows is prerequisite setup.
 
 - Clone this repository: `https://github.com/Terrence721/eshop-full`
 - [Install & start Docker Desktop](https://docs.docker.com/engine/install/)
@@ -103,23 +103,15 @@ dotnet build eShop.Web.slnf
 Functional/integration test projects (for example `tests/Catalog.FunctionalTests` and `tests/Ordering.FunctionalTests`) are backed by the .NET Aspire AppHost and their container dependencies (PostgreSQL, Kafka/Redpanda, Redis, etc.). **Docker Desktop and Aspire must be up and running before running any of these tests** — running them with the Docker daemon stopped (or with no Aspire host running) will fail trying to connect to the infrastructure endpoints:
 
 - Start Docker Desktop first.
-- Start the Aspire orchestrator with `npm run run:aspire` (or `pwsh -NoProfile -File scripts/Start-Aspire.ps1`) and wait for the dashboard/resources to be healthy.
+- Start the Aspire orchestrator with `yarn run:aspire` (or `pwsh -NoProfile -File scripts/Start-Aspire.ps1`) and wait for the dashboard/resources to be healthy.
 - Then run the tests, for example: `dotnet test tests/Ordering.FunctionalTests/Ordering.FunctionalTests.csproj`.
 
 Unit test projects that do not need services can run directly with `dotnet test`, but use the same Docker + Aspire-first rule for anything that launches an AppHost or reaches live infrastructure.
 
 ### Running the client app hosts
 
-With npm:
-
 ```powershell
-npm run run:clientapp:all
-```
-
-With Yarn:
-
-```powershell
-yarn run run:clientapp:all
+yarn run:clientapp:all
 ```
 
 Those launch the desktop, browser, and Android hosts (the Android target still requires an emulator to be running first).
