@@ -140,23 +140,22 @@ var webhookClient = builder.AddDotnetProject("webhook-client", "../WebhookClient
 // resource itself is declared rather than inline in the chain above.
 webhookClient.WithEnvironment("CallBackUrl", webhookClient.GetEndpoint("http")); ;
 
-// All three are managed with npm under Aspire (remove WithYarn()). The repo's .yarnrc.yml sets
-// nodeLinker=node-modules so the yarn v1 lockfile is flat-file compatible, but yarn v1 refuses
-// to run against any directory that declares packageManager:"yarn@4.x". Adding WithYarn() made
-// every AddViteApp invocation launch the global yarn v1 binary, which exits immediately with
-// "This project's package.json defines 'packageManager': yarn@4.18.0" — so they all hit
-// Waiting -> FailedToStart. Using npm instead is correct here because the dependency graph is
-// already a flat node_modules layout in each sub-project (confirmed by ls after clean install).
+// Configure Yarn as the package manager with install: false. The repo uses Yarn Berry (v4)
+// workspaces with nodeLinker=node-modules. Disabling the auto-installer prevents Aspire's default
+// npm installer from running and failing with exit code 1 ("Cannot read properties of null (reading 'name')").
 var identityWebApp = builder.AddViteApp("identity-webapp", "../Identity.WebApp")
+    .WithYarn(install: false)
     .WithReference(identityApi)
     .WaitFor(identityApi);
 
 var webApp = builder.AddViteApp("webapp", "../WebApp")
     .WithHttpEndpoint(port: 5045, name: "http")
+    .WithYarn(install: false)
     .WithReference(webBff)
     .WaitFor(webBff);
 
 var webhookClientWebApp = builder.AddViteApp("webhookclient-webapp", "../WebhookClient.WebApp")
+    .WithYarn(install: false)
     .WithReference(webhookClient)
     .WaitFor(webhookClient);
 
