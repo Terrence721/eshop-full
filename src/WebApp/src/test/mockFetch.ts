@@ -33,6 +33,23 @@ export function mockFetchSequence(...responses: StubbedResponse[]) {
   return fetchMock
 }
 
+// Resolves the stubbed response in a later task instead of immediately, the
+// way a real network round-trip does. Needed whenever a test asserts on
+// *how many* fetches happen rather than on what one fetch returned: a mock
+// that resolves at once lets the response land inside the same microtask
+// flush as React's StrictMode mount/cleanup/remount, so the second mount
+// never sees a request already in flight and the counts come out wrong.
+export function mockFetchWithLatency(status: number, body?: unknown, delayMs = 20) {
+  const fetchMock = vi.fn(
+    () =>
+      new Promise<Response>((resolve) => {
+        setTimeout(() => resolve(toResponse({ status, body }) as unknown as Response), delayMs)
+      }),
+  )
+  vi.stubGlobal('fetch', fetchMock)
+  return fetchMock
+}
+
 // For a page that renders independent components each fetching their own
 // endpoint on mount -- their effects fire in React's own scheduling order,
 // not the order a test happens to list responses in, so
