@@ -1,25 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { getCurrentUser } from '../api/bff'
 import { useNavigate } from 'react-router'
 import { apiPost } from '../lib/apiFetch'
+import { useAsync } from '../lib/useAsync'
 
 // Mirrors upstream's ChatSidebar.razor but with React + SSE instead of
 // SignalR. The container uses `style={{ flex: 1 }}` to fill the full
 // sidebar height, which makes the flex-column layout shrink the message
 // list and grow the input bar as needed.
 export function ChatSidebar() {
-  const [claims, setClaims] = useState<UserClaim[] | null>(null)
-  const [loading, setLoading] = useState(true)
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [input, setInput] = useState('')
   const [streaming, setStreaming] = useState(false)
   const navigate = useNavigate()
-
-  // Type from eShop.Ordering.API.Application.Queries.OrderViewModel
-  interface UserClaim {
-    type: string
-    value: string
-  }
 
   interface ChatMessage {
     role: 'user' | 'assistant'
@@ -27,15 +20,12 @@ export function ChatSidebar() {
     timestamp: number
   }
 
-  useEffect(() => {
-    async function loadUser() {
-      const claims = await getCurrentUser()
-      setClaims(claims)
-      setLoading(false)
-    }
-
-    loadUser()
-  }, [])
+  // Hand-rolling this as `await getCurrentUser()` inside an effect meant
+  // setLoading(false) ran only on a resolved fetch: a rejected or hung
+  // /bff/user left the sidebar spinning forever, with the rejection going
+  // nowhere (no catch, so no console output either). useAsync settles on
+  // every outcome and reports the failure.
+  const { data: claims, loading, error } = useAsync(getCurrentUser, [])
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -75,6 +65,20 @@ export function ChatSidebar() {
       <div className="sidebar-loading">
         <div className="spinner" />
         <p>Loading...</p>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="sidebar-unauthenticated">
+        <p>Failed to load your session.</p>
+        <button
+          className="action"
+          onClick={() => navigate('/user/login', { replace: true })}
+        >
+          Log in
+        </button>
       </div>
     )
   }
