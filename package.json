@@ -4,7 +4,17 @@
   "private": true,
   "description": "A reference .NET application implementing an eCommerce web site using a services-based architecture.",
   "cspell": {
-    "words": ["clientapp", "eshop", "LOCALAPPDATA", "slnx"]
+    "words": [
+      "authcallback",
+      "clientapp",
+      "eshop",
+      "eventbus",
+      "Licencing",
+      "LOCALAPPDATA",
+      "remoteapi",
+      "slnx",
+      "Yarp"
+    ]
   },
   "directories": {
     "test": "tests"
