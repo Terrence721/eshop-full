@@ -34,11 +34,11 @@ var embeddingModel = ollama.AddModel("embedding", "all-minilm");
 // explicit topic provisioning is the better practice regardless). Exits once done; only the 6
 // projects that actually subscribe to something wait for it -- OrderProcessor has zero
 // subscriptions, so it never hits this in the first place.
-var kafkaTopicSeeder = builder.AddProject<Projects.KafkaTopicSeeder>("kafka-topic-seeder")
+var kafkaTopicSeeder = builder.AddDotnetProject("kafka-topic-seeder", "../KafkaTopicSeeder/KafkaTopicSeeder.csproj")
     .WithReference(eventBus, connectionName: "eventbus")
     .WaitFor(eventBus);
 
-var identityApi = builder.AddProject<Projects.Identity_API>("identity-api")
+var identityApi = builder.AddDotnetProject("identity-api", "../Identity.API/Identity.API.csproj")
     .WithReference(identityDb)
     .WaitFor(postgres);
 
@@ -46,7 +46,7 @@ var identityApi = builder.AddProject<Projects.Identity_API>("identity-api")
 // before Ollama's image finished pulling, and CatalogContextSeed's embedding-generation call
 // threw an unhandled exception that crashed the whole process (startup-time seeding has no
 // retry/resilience around that call).
-var catalogApi = builder.AddProject<Projects.Catalog_API>("catalog-api")
+var catalogApi = builder.AddDotnetProject("catalog-api", "../Catalog.API/Catalog.API.csproj")
     .WithReference(catalogDb)
     .WithReference(eventBus, connectionName: "eventbus")
     .WithReference(embeddingModel, connectionName: "embedding")
@@ -60,7 +60,7 @@ var catalogApi = builder.AddProject<Projects.Catalog_API>("catalog-api")
 // live-verified as a real pre-existing gap: appsettings.json's own "Identity" section never had a
 // "Url" value (only "Audience"), since no real Identity.API instance existed to point at before
 // now.
-var basketApi = builder.AddProject<Projects.Basket_API>("basket-api")
+var basketApi = builder.AddDotnetProject("basket-api", "../Basket.API/Basket.API.csproj")
     .WithReference(redis)
     .WithReference(eventBus, connectionName: "eventbus")
     .WithReference(identityApi)
@@ -70,7 +70,7 @@ var basketApi = builder.AddProject<Projects.Basket_API>("basket-api")
     .WaitFor(identityApi)
     .WaitFor(kafkaTopicSeeder);
 
-var orderingApi = builder.AddProject<Projects.Ordering_API>("ordering-api")
+var orderingApi = builder.AddDotnetProject("ordering-api", "../Ordering.API/Ordering.API.csproj")
     .WithReference(orderingDb)
     .WithReference(eventBus, connectionName: "eventbus")
     .WithReference(identityApi)
@@ -82,7 +82,7 @@ var orderingApi = builder.AddProject<Projects.Ordering_API>("ordering-api")
 
 // Overrides appsettings.json's own stale hardcoded "Identity:Url" (a fixed dev port from before
 // this project existed) with the real dashboard-assigned one.
-var webhooksApi = builder.AddProject<Projects.Webhooks_API>("webhooks-api")
+var webhooksApi = builder.AddDotnetProject("webhooks-api", "../Webhooks.API/Webhooks.API.csproj")
     .WithReference(webhooksDb)
     .WithReference(eventBus, connectionName: "eventbus")
     .WithReference(identityApi)
@@ -95,12 +95,12 @@ var webhooksApi = builder.AddProject<Projects.Webhooks_API>("webhooks-api")
 // Upstream's own comment, preserved: "wait for the orderingApi to be ready because that
 // contains the EF migrations" -- OrderProcessor reads the same orderingdb directly via raw
 // ADO.NET/Npgsql, with no migrations of its own.
-var orderProcessor = builder.AddProject<Projects.OrderProcessor>("order-processor")
+var orderProcessor = builder.AddDotnetProject("order-processor", "../OrderProcessor/OrderProcessor.csproj")
     .WithReference(orderingDb)
     .WithReference(eventBus, connectionName: "eventbus")
     .WaitFor(orderingApi);
 
-var paymentProcessor = builder.AddProject<Projects.PaymentProcessor>("payment-processor")
+var paymentProcessor = builder.AddDotnetProject("payment-processor", "../PaymentProcessor/PaymentProcessor.csproj")
     .WithReference(eventBus, connectionName: "eventbus")
     .WaitFor(eventBus)
     .WaitFor(kafkaTopicSeeder);
@@ -113,7 +113,7 @@ var paymentProcessor = builder.AddProject<Projects.PaymentProcessor>("payment-pr
 // throws) without it. eventbus was missing entirely on the first pass -- live-verified as a real
 // gap: WebBFF subscribes to 6 Kafka events (Program.cs) but fell back to its own
 // appsettings.json's hardcoded "localhost:9092" instead of the real dynamic broker port.
-var webBff = builder.AddProject<Projects.WebBFF>("webbff")
+var webBff = builder.AddDotnetProject("webbff", "../WebBFF/WebBFF.csproj")
     .WithReference(catalogApi)
     .WithReference(basketApi)
     .WithReference(orderingApi)
@@ -128,7 +128,7 @@ var webBff = builder.AddProject<Projects.WebBFF>("webbff")
     .WaitFor(eventBus)
     .WaitFor(kafkaTopicSeeder);
 
-var webhookClient = builder.AddProject<Projects.WebhookClient>("webhook-client")
+var webhookClient = builder.AddDotnetProject("webhook-client", "../WebhookClient/WebhookClient.csproj")
     .WithReference(webhooksApi)
     .WithReference(identityApi)
     .WithEnvironment("IdentityUrl", identityApi.GetEndpoint("http"))

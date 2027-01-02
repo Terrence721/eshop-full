@@ -14,7 +14,7 @@ namespace eShop.Ordering.FunctionalTests
 
         public IResourceBuilder<PostgresServerResource> Postgres { get; private set; }
         public IResourceBuilder<PostgresServerResource> IdentityDB { get; private set; }
-        public IResourceBuilder<ProjectResource> IdentityApi { get; private set; }
+        public IResourceBuilder<Aspire.Hosting.Dotnet.DotnetProjectResource> IdentityApi { get; private set; }
 
         private string _postgresConnectionString;
 
@@ -24,7 +24,7 @@ namespace eShop.Ordering.FunctionalTests
             var appBuilder = DistributedApplication.CreateBuilder(options);
             Postgres = appBuilder.AddPostgres("OrderingDB");
             IdentityDB = appBuilder.AddPostgres("IdentityDB");
-            IdentityApi = appBuilder.AddProject<Projects.Identity_API>("identity-api").WithReference(IdentityDB);
+            IdentityApi = appBuilder.AddDotnetProject("identity-api", "../Identity.API/Identity.API.csproj").WithReference(IdentityDB);
             _app = appBuilder.Build();
         }
 

@@ -1,5 +1,6 @@
 <Project Sdk="Aspire.AppHost.Sdk/13.6.5">
 
+  <!-- cspell:ignore xunit -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <IsPublishable>false</IsPublishable>
@@ -11,6 +12,7 @@
 
   <ItemGroup>
     <PackageReference Include="Asp.Versioning.Http.Client" />
+    <PackageReference Include="Aspire.Hosting.Dotnet" />
     <PackageReference Include="Aspire.Hosting.PostgreSQL" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Microsoft.AspNetCore.TestHost" />
