@@ -13,7 +13,6 @@ export function ChatSidebar() {
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [input, setInput] = useState('')
   const [streaming, setStreaming] = useState(false)
-  const eventSourceRef = useRef<EventSource | null>(null)
   const navigate = useNavigate()
 
   // Type from eShop.Ordering.API.Application.Queries.OrderViewModel
@@ -38,67 +37,32 @@ export function ChatSidebar() {
     loadUser()
   }, [])
 
-  useEffect(() => {
-    if (!claims) return
-
-    // Open SSE stream with the existing Last-Event-ID header
-    eventSourceRef.current = new EventSource(`/api/chat/stream?message=${encodeURIComponent(input)}`)
-
-    eventSourceRef.current.onopen = () => {
-      setStreaming(true)
-    }
-
-    eventSourceRef.current.onerror = (err) => {
-      console.error('SSE error:', err)
-      eventSourceRef.current?.close()
-      setStreaming(false)
-    }
-
-    eventSourceRef.current.addEventListener('message', (event) => {
-      const delta = event.data
-      setMessages(prev => {
-        const last = prev[prev.length - 1]
-        if (last?.role === 'assistant') {
-          const updated = [...prev]
-          updated[updated.length - 1] = {
-            ...last,
-            content: last.content + delta
-          }
-          return updated
-        }
-        return [
-          ...prev,
-          { role: 'assistant', content: delta, timestamp: Date.now() }
-        ]
-      })
-    })
-
-    return () => {
-      eventSourceRef.current?.close()
-      eventSourceRef.current = null
-    }
-  }, [claims, input])
-
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!input.trim() || streaming) return
 
     const msg = input
     setInput('')
+    setStreaming(true)
     setMessages(prev => [
       ...prev,
       { role: 'user', content: msg, timestamp: Date.now() }
     ])
 
     try {
-      await apiPost('/api/chat', { body: { Message: msg } })
-      // SSE will handle streaming response
+      const response = await apiPost<{ reply: string }>('/api/chat', { body: { Message: msg } })
+      setMessages(prev => [
+        ...prev,
+        { role: 'assistant', content: response.reply, timestamp: Date.now() }
+      ])
     } catch (err) {
       console.error('Failed to send message:', err)
       setMessages(prev => [
         ...prev,
         { role: 'assistant', content: 'Sorry, something went wrong.', timestamp: Date.now() }
       ])
+    } finally {
+      setStreaming(false)
     }
   }
 
